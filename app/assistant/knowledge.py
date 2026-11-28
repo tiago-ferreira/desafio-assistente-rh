@@ -4,7 +4,7 @@ import hashlib
 import logging
 from pathlib import Path
 
-from . import config, db, llm
+from . import cache, config, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -65,6 +65,11 @@ def delete_document(tenant_id: str, doc_id: str) -> bool:
     with db.connect() as conn:
         deleted = conn.execute("DELETE FROM documents WHERE tenant_id = %s AND doc_id = %s",
                                (tenant_id, doc_id)).rowcount
+        if deleted > 0:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s",
+                         (tenant_id, doc_id))
+    if deleted > 0:
+        cache.purge_tenant_cache(tenant_id)
     return deleted > 0
 
 
@@ -83,6 +88,14 @@ def reindex(tenant_id: str) -> dict:
         indexed = {r[0]: r[1] for r in conn.execute(
             "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
 
+        # Remove chunks de documentos que deixaram de existir
+        valid_doc_ids = [d[0] for d in documents]
+        if valid_doc_ids:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND NOT (doc_id = ANY(%s))",
+                         (tenant_id, valid_doc_ids))
+        else:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s", (tenant_id,))
+
     summary = {"indexed": [], "unchanged": []}
     for doc_id, title, content, doc_hash in documents:
         if indexed.get(doc_id) == doc_hash:
@@ -99,6 +112,10 @@ def reindex(tenant_id: str) -> dict:
                     (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                 )
         summary["indexed"].append(doc_id)
+
+    if summary["indexed"]:
+        cache.purge_tenant_cache(tenant_id)
+
     log.info("reindex tenant=%s indexed=%s unchanged=%s", tenant_id, summary["indexed"], summary["unchanged"])
     return summary
 

@@ -57,5 +57,7 @@ curl -s localhost:8000/ask \
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0001-cache-multi-tenant-e-bypass-pessoal.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc01-vr-boreal-depois-da-estrela`, `inc01-cache-reaproveitado-mesma-empresa` (a ser completado na etapa da suíte)
+- **ADR**: [0001-cache-multi-tenant-e-bypass-pessoal.md](../adr/0001-cache-multi-tenant-e-bypass-pessoal.md)
+- **Itens da suíte**:
+  - `inc01-vr-boreal-depois-da-estrela` (comprova isolamento entre empresas no cache semântico e exato)
+  - `inc01-cache-reaproveitado-mesma-empresa` (comprova que colegas da mesma empresa continuam usufruindo do cache)

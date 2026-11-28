@@ -54,5 +54,7 @@ curl -s localhost:8000/ask \
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0001-cache-multi-tenant-e-bypass-pessoal.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc02-saldo-ferias-carlos-vs-ana`, `inc02-saldo-atualizado-no-hr` (a ser completado na etapa da suíte)
+- **ADR**: [0001-cache-multi-tenant-e-bypass-pessoal.md](../adr/0001-cache-multi-tenant-e-bypass-pessoal.md)
+- **Itens da suíte**:
+  - `inc02-saldo-ferias-carlos-vs-ana` (comprova que Carlos e Ana recebem cada um o próprio saldo sem reaproveitamento em cache)
+  - `inc02-saldo-atualizado-no-hr` (comprova que atualização de saldo no `hr-fake` é refletida imediatamente)

@@ -1,0 +1,35 @@
+name: Quality Gate Pareado
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gate:
+    name: Execução do Gate de Qualidade
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Criar arquivo .env
+        run: cp -n .env.example .env
+
+      - name: Subir ambiente Docker Compose
+        run: docker compose up -d --build --wait
+
+      - name: Executar Gate de Qualidade Pareado
+        run: python3 -m evals.gate
+
+      - name: Coletar logs em caso de falha
+        if: failure()
+        run: docker compose logs

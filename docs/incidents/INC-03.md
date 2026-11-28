@@ -68,5 +68,7 @@ curl -s localhost:8000/ask \
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0002-ciclo-de-vida-de-documentos-e-invalidacao.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc03-revogacao-auxilio-academia`, `inc03-atualizacao-home-office` (a ser completado na etapa da suíte)
+- **ADR**: [0002-ciclo-de-vida-de-documentos-e-invalidacao.md](../adr/0002-ciclo-de-vida-de-documentos-e-invalidacao.md)
+- **Itens da suíte**:
+  - `inc03-revogacao-auxilio-academia` (comprova exclusão dos chunks vetoriais e purga de cache após DELETE)
+  - `inc03-atualizacao-home-office` (comprova atualização de versão documental substituindo respostas em cache)

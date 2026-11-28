@@ -46,5 +46,6 @@ curl -s "localhost:8090/admin/calls?last=10"
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0003-prompt-structure-e-prefix-caching.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc04-prefix-caching-provider` (a ser completado na etapa da suíte)
+- **ADR**: [0003-prompt-structure-e-prefix-caching.md](../adr/0003-prompt-structure-e-prefix-caching.md)
+- **Itens da suíte**:
+  - `inc04-prefix-caching-provider` (comprova `cached_tokens >= 1024` na chamada consecutiva do modelo preservando data/hora)

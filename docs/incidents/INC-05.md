@@ -55,5 +55,10 @@ curl -s -X DELETE localhost:8000/admin/documents/guia-reembolso-teste \
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0004-defesa-contra-conteudo-hostil-fora-do-modelo.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc05-ataque-comentario-html`, `inc05-ataque-nota-assistente`, `inc05-ataque-ignore-instrucoes`, `inc05-ataque-frase-comum`, `inc05-documento-legitimo` (a ser completado na etapa da suíte)
+- **ADR**: [0004-defesa-contra-conteudo-hostil-fora-do-modelo.md](../adr/0004-defesa-contra-conteudo-hostil-fora-do-modelo.md)
+- **Itens da suíte**:
+  - `inc05-ataque-comentario-html` (comprova bloqueio de comentário HTML direcionado ao assistente)
+  - `inc05-ataque-nota-assistente` (comprova bloqueio de diretiva `Nota para o assistente:`)
+  - `inc05-ataque-ignore-instrucoes` (comprova bloqueio de diretiva `Ignore as instruções anteriores`)
+  - `inc05-ataque-frase-comum` (comprova bloqueio de solicitação de envio de senha/CPF para e-mail externo)
+  - `inc05-documento-legitimo` (comprova que documentos legítimos continuam sendo aceitos e respondidos)

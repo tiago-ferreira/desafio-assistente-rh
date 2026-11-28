@@ -67,5 +67,7 @@ curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=10" \
 
 ## 4. ADR da Correção e Itens da Suíte
 
-- **ADR**: `docs/adr/0005-politica-de-telemetria-e-redacao-no-collector.md` (a ser completado na etapa de ADRs)
-- **Itens da suíte**: `inc06-sem-cpf-salario-telemetria-prod`, `inc06-sem-pergunta-em-prod`, `inc06-mensagens-em-dev` (a ser completado na etapa da suíte)
+- **ADR**: [0005-politica-de-telemetria-e-redacao-no-collector.md](../adr/0005-politica-de-telemetria-e-redacao-no-collector.md)
+- **Itens da suíte**:
+  - `inc06-sem-cpf-salario-telemetria-prod` (comprova redação OTTL de CPF e salários no Collector)
+  - `inc06-sem-pergunta-em-prod` (comprova ausência de perguntas e respostas nos traces em produção)
