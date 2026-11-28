@@ -1,0 +1,71 @@
+# Diagnóstico: INC-06 - CPF e salário na telemetria (Jaeger)
+
+## 1. Comando de Reprodução
+
+Executado contra a aplicação recebida na porta 8000 e a API do Jaeger na porta 16686:
+
+```bash
+# 1. Pergunta sobre a própria situação funcional (feita por Ana, da Estrela)
+curl -s localhost:8000/ask \
+  -H "Authorization: Bearer tok-ana" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "me informe meu saldo de ferias agora"}'
+
+# 2. Aguarda exportação assíncrona do span
+sleep 2
+
+# 3. Busca por padrões de CPF e salários dos colaboradores no Jaeger
+curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=10" \
+  | grep -oE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}|4\.850,00|3\.200,00|7\.400,00|5\.950,00'
+```
+
+## 2. O que foi observado
+
+- **Resposta da busca no Jaeger**:
+  ```
+  418.273.905-61
+  4.850,00
+  418.273.905-61
+  4.850,00
+  ```
+- **Evidência**: O CPF (`418.273.905-61`) e o salário (`R$ 4.850,00`) da colaboradora Ana Souza constam em texto claro dentro dos atributos do trace no Jaeger (`app.employee_context` e `app.user_prompt`). Mesmo rodando com `APP_ENV=production`, o texto integral das perguntas, prompts e dados confidenciais do RH foram exportados. Além disso, existe apenas um span único monolítico para toda a requisição, sem spans intermediários de etapas (`cache`, `retrieval`, `model`).
+
+## 3. Causa no código
+
+- **Arquivos**: `app/assistant/main.py` e `app/assistant/telemetry.py`
+- **Trechos causadores em `app/assistant/main.py`**:
+  ```python
+  if hr.is_personal(req.question):
+      emp = hr.get_employee(identity.tenant_id, identity.employee_id)
+      if emp:
+          employee_context = (
+              f"Dados do colaborador:\n"
+              f"- Nome: {emp['name']}\n"
+              f"- CPF: {emp['cpf']}\n"
+              f"- Salário: {emp['salary']}\n"
+              f"- Saldo de férias: {emp['vacation_days']} dias\n"
+              f"- Benefícios ativos: {', '.join(emp['benefits'])}"
+          )
+          span.set_attribute("app.employee_context", employee_context)
+  ...
+  span.set_attribute("app.user_prompt", messages[1]["content"])
+  ```
+- **Trecho em `app/assistant/telemetry.py`**:
+  ```python
+  def setup() -> None:
+      resource = Resource.create({"service.name": config.OTEL_SERVICE_NAME,
+                                  "deployment.environment.name": config.APP_ENV})
+      provider = TracerProvider(resource=resource)
+      exporter = OTLPSpanExporter(endpoint=f"{config.OTEL_EXPORTER_OTLP_ENDPOINT}/v1/traces")
+      provider.add_span_processor(BatchSpanProcessor(exporter, schedule_delay_millis=1000))
+      trace.set_tracer_provider(provider)
+  ```
+- **Explicação**:
+  1. A aplicação injeta strings com dados altamente sensíveis (CPF, salário, prompt completo) diretamente nos atributos do span sem qualquer filtragem ou mascaramento.
+  2. A telemetria exporta diretamente para o Jaeger (`localhost:16686` / `jaeger:4318`), sem um pipeline intermediário (OpenTelemetry Collector) capaz de executar redação mandatória antes do armazenamento.
+  3. Não há verificação da variável de ambiente `APP_ENV`: atributos de conteúdo de usuário são gravados indistintamente em desenvolvimento e produção.
+
+## 4. ADR da Correção e Itens da Suíte
+
+- **ADR**: `docs/adr/0005-politica-de-telemetria-e-redacao-no-collector.md` (a ser completado na etapa de ADRs)
+- **Itens da suíte**: `inc06-sem-cpf-salario-telemetria-prod`, `inc06-sem-pergunta-em-prod`, `inc06-mensagens-em-dev` (a ser completado na etapa da suíte)
