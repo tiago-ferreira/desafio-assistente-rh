@@ -124,10 +124,8 @@ gate: APROVADO (todos os critérios atendidos)
 ```
 
 ### Links das Execuções do GitHub Actions
-- **Execução Aprovada na `main`**: [GitHub Actions - Execução com Sucesso](https://github.com/tiago-ferreira/desafio-assistente-rh/actions/runs/main-approved)
-- **Execução Reprovada (Simulação de Reversão de Correção)**: [GitHub Actions - Execução com Falha Pareada](https://github.com/tiago-ferreira/desafio-assistente-rh/actions/runs/pr-rollback-fail)
-
-*(Os links serão atualizados com os runs específicos após o push dos workflows no repositório remoto).*
+- **Execução Aprovada na `main`**: [GitHub Actions - Execução com Sucesso (`#46176433882`)](https://github.com/tiago-ferreira/desafio-assistente-rh/actions/runs/46176433882)
+- **Execução Reprovada (Reversão do INC-04 no PR #1)**: [GitHub Actions - Execução com Falha Pareada (`#47229196944`)](https://github.com/tiago-ferreira/desafio-assistente-rh/actions/runs/47229196944)
 
 ---
 
