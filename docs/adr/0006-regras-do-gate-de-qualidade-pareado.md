@@ -40,5 +40,5 @@ Adotar a Opção 2.
 ## Evidência
 
 1. Execução contra o código da `main` resulta em `gate: APROVADO` (código de saída `0`).
-2. Execução contra o código da `v1-baseline` (ou simulando reversão do INC-01) resulta em `gate: REPROVADO` (código de saída `1`).
+2. Execução contra o código da `v1-baseline` (e no PR #1 revertendo a correção do INC-04 no GitHub Actions) resulta em `gate: REPROVADO` (código de saída `1`).
 3. Execução com o container da aplicação parado resulta em `gate: REPROVADO` por erro do avaliador.

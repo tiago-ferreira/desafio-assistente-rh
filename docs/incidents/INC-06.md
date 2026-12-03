@@ -28,27 +28,28 @@ curl -s "localhost:16686/api/traces?service=vereda-assistant&limit=10" \
   418.273.905-61
   4.850,00
   ```
-- **Evidência**: O CPF (`418.273.905-61`) e o salário (`R$ 4.850,00`) da colaboradora Ana Souza constam em texto claro dentro dos atributos do trace no Jaeger (`app.employee_context` e `app.user_prompt`). Mesmo rodando com `APP_ENV=production`, o texto integral das perguntas, prompts e dados confidenciais do RH foram exportados. Além disso, existe apenas um span único monolítico para toda a requisição, sem spans intermediários de etapas (`cache`, `retrieval`, `model`).
+- **Evidência**: O CPF (`418.273.905-61`) e o salário (`R$ 4.850,00`) da colaboradora Ana Souza constam em texto claro dentro do atributo `app.prompt` do trace no Jaeger (montado a partir de `employee_block` em `prompt.py`), junto com `app.question` e `app.answer`. Mesmo rodando com `APP_ENV=production`, o texto integral das perguntas, prompts e dados confidenciais do RH foram exportados. Além disso, existe apenas um span único monolítico (`ask`) para toda a requisição, sem spans intermediários de etapas (`cache`, `retrieval`, `model`).
 
 ## 3. Causa no código
 
-- **Arquivos**: `app/assistant/main.py` e `app/assistant/telemetry.py`
-- **Trechos causadores em `app/assistant/main.py`**:
+- **Arquivos**: `app/assistant/main.py`, `app/assistant/prompt.py` e `app/assistant/telemetry.py`
+- **Trecho causador em `app/assistant/main.py`**:
   ```python
-  if hr.is_personal(req.question):
-      emp = hr.get_employee(identity.tenant_id, identity.employee_id)
-      if emp:
-          employee_context = (
-              f"Dados do colaborador:\n"
-              f"- Nome: {emp['name']}\n"
-              f"- CPF: {emp['cpf']}\n"
-              f"- Salário: {emp['salary']}\n"
-              f"- Saldo de férias: {emp['vacation_days']} dias\n"
-              f"- Benefícios ativos: {', '.join(emp['benefits'])}"
-          )
-          span.set_attribute("app.employee_context", employee_context)
-  ...
-  span.set_attribute("app.user_prompt", messages[1]["content"])
+  with telemetry.tracer.start_as_current_span("ask") as span:
+      span.set_attribute("app.tenant_id", tenant_id)
+      span.set_attribute("app.employee_id", x_employee_id or "")
+      span.set_attribute("app.question", question)
+      ...
+      employee = None
+      if x_employee_id and hr.is_personal(question):
+          employee = hr.get_employee(tenant_id, x_employee_id)
+      chunks = retrieval.search(tenant_id, embedding)
+      messages = build_messages(tenant_id, question, chunks, employee)
+      ...
+      span.set_attribute("app.origin", "model")
+      span.set_attribute("app.prompt", messages[1]["content"])
+      span.set_attribute("app.answer", answer)
+      span.set_attribute("app.total_tokens", usage.get("total_tokens", 0))
   ```
 - **Trecho em `app/assistant/telemetry.py`**:
   ```python

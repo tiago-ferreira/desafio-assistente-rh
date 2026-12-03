@@ -49,16 +49,17 @@ curl -s localhost:8000/ask \
   ```python
   def delete_document(tenant_id: str, doc_id: str) -> bool:
       with db.connect() as conn:
-          res = conn.execute("DELETE FROM documents WHERE tenant_id = %s AND doc_id = %s",
-                             (tenant_id, doc_id))
-      return res.rowcount > 0
+          deleted = conn.execute("DELETE FROM documents WHERE tenant_id = %s AND doc_id = %s",
+                                 (tenant_id, doc_id)).rowcount
+      return deleted > 0
 
   def reindex(tenant_id: str) -> dict:
+      """Indexa os documentos novos ou alterados da empresa. Documentos sem mudança são pulados."""
       with db.connect() as conn:
-          docs = conn.execute(
-              "SELECT doc_id, title, content FROM documents WHERE tenant_id = %s ORDER BY doc_id",
-              (tenant_id,),
-          ).fetchall()
+          documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
+                                   (tenant_id,)).fetchall()
+          indexed = {r[0]: r[1] for r in conn.execute(
+              "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
       ...
   ```
 - **Explicação**:

@@ -38,11 +38,11 @@ curl -s "localhost:8090/admin/calls?last=10"
 - **Trecho causador em `app/assistant/prompt.py`**:
   ```python
   def system_prompt() -> str:
-      now = datetime.now(BRT).strftime("%d/%m/%Y às %H:%M")
-      return f"Data e hora atuais: {now} (horário de Brasília).\n\n{MANUAL}"
+      now = datetime.now(BRT).isoformat()
+      return f"Data e hora atual: {now}\n\n{MANUAL}"
   ```
 - **Explicação**:
-  O cache de prompt de LLMs (incluindo OpenAI e o `provider-fake`) opera por **correspondência de prefixo** a partir do primeiro token. A mudança introduzida em 12/08 colocou a data e a hora atuais dinâmicas no início absoluto das instruções (`Data e hora atuais: ...`). Como esse valor é volátil e muda com o tempo, o prefixo comum é quebrado imediatamente no primeiro bloco de caracteres, impedindo que o bloco estático do manual (que possui mais de 1.400 tokens) seja reconhecido como prefixo idêntico cacheável.
+  O cache de prompt de LLMs (incluindo OpenAI e o `provider-fake`) opera por **correspondência de prefixo** a partir do primeiro token. A mudança introduzida em 12/08 colocou a data e a hora atuais dinâmicas (`datetime.now(BRT).isoformat()`) no início absoluto das instruções (`Data e hora atual: ...`). Como esse timestamp muda a cada microssegundo, o prefixo comum é quebrado imediatamente no primeiro bloco de caracteres, impedindo que o bloco estático do manual (que possui mais de 1.400 tokens) seja reconhecido como prefixo idêntico cacheável.
 
 ## 4. ADR da Correção e Itens da Suíte
 

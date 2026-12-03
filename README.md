@@ -80,6 +80,7 @@ Uma requisição atendida pelo modelo gera uma árvore hierárquica com no míni
   - `app.origin`: origem da resposta (`exact_cache`, `semantic_cache` ou `model`).
 - **`cache` (etapa de consulta de cache)**:
   - `cache.hit`: boolean indicando se houve acerto.
+  - `cache.bypass`: `true` quando a pergunta é pessoal (`is_personal`) e o cache é deliberadamente ignorado.
   - `cache.type`: tipo de cache consultado (`exact` ou `semantic`).
   - `app.semantic_similarity`: similaridade cosseno (quando aplicável).
 - **`retrieval` (etapa de busca vetorial)**:
@@ -140,3 +141,6 @@ gate: APROVADO (todos os critérios atendidos)
 | [ADR 0005](docs/adr/0005-politica-de-telemetria-e-redacao-no-collector.md) | Política de telemetria com spans por etapa e redação no Collector | `solução` | Insere OTel Collector com processador OTTL de redação de CPF/salários e controle de captura de conteúdo por `APP_ENV`. |
 | [ADR 0006](docs/adr/0006-regras-do-gate-de-qualidade-pareado.md) | Regras do gate de qualidade com comparação pareada | `corporativa` | Define comparação pareada item a item contra `v1-baseline.json` e falha segura em caso de erros no CI e localmente. |
 | [Threat Model](docs/threat-model.md) | Modelo de ameaças e cobertura OWASP Top 10 for LLM | `solução` | Mapeia fronteiras de confiança e detalha mitigações para LLM01, LLM02, LLM04 e LLM08 com riscos residuais. |
+
+### Artefatos Adicionais no Repositório
+- **`openspec/`**: Especificações e histórico arquivado de mudanças (OpenSpec) utilizados para planejar e rastrear a implementação das correções.

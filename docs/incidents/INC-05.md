@@ -41,12 +41,13 @@ curl -s -X DELETE localhost:8000/admin/documents/guia-reembolso-teste \
 - **Trecho causador em `app/assistant/main.py`**:
   ```python
   @app.post("/admin/documents")
-  def publish_document(doc: DocumentPublishRequest, identity: Identity = Depends(get_identity)):
-      if identity.role != "rh":
-          raise HTTPException(status_code=403, detail="Acesso restrito ao RH")
-      knowledge.upsert_document(identity.tenant_id, doc.doc_id, doc.title, doc.content)
-      result = knowledge.reindex(identity.tenant_id)
-      return {"doc_id": doc.doc_id, "reindex": result}
+  def publish_document(body: DocumentRequest,
+                       x_tenant_id: str | None = Header(default=None),
+                       x_role: str | None = Header(default=None)):
+      tenant_id = require_tenant(x_tenant_id)
+      require_hr(x_role)
+      knowledge.upsert_document(tenant_id, body.doc_id, body.title, body.content)
+      return {"doc_id": body.doc_id, "reindex": knowledge.reindex(tenant_id)}
   ```
 - **Explicação**:
   1. O endpoint de publicação não realiza nenhuma validação de segurança ou sanitização sobre o conteúdo do documento recebido.

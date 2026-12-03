@@ -24,7 +24,7 @@ No incidente **INC-05**, três colaboradores relataram que o assistente orientou
 
 ## Decisão
 
-Adotar a Opção 3, combinada com sanitização na montagem de chunks como defesa em profundidade.
+Adotar a Opção 3: validação síncrona determinística na borda de publicação (`POST /admin/documents`) antes de qualquer persistência ou indexação.
 - Criação do módulo `app/assistant/security.py`, invocado em `POST /admin/documents`.
 - Qualquer documento que contenha:
   1. Comentários HTML direcionados (`<!-- assistente: ... -->`),

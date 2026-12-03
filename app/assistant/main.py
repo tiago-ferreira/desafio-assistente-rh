@@ -62,9 +62,12 @@ def ask(
             root_span.set_attribute("app.question", question)
             root_span.set_attribute("app.employee_id", x_employee_id or "")
 
-        # 1. Consulta ao cache (apenas para perguntas gerais/políticas)
-        if not is_personal:
-            with telemetry.tracer.start_as_current_span("cache") as cache_span:
+        # 1. Consulta ao cache (bypass para perguntas pessoais)
+        with telemetry.tracer.start_as_current_span("cache") as cache_span:
+            if is_personal:
+                cache_span.set_attribute("cache.hit", False)
+                cache_span.set_attribute("cache.bypass", True)
+            else:
                 cached = cache.get_exact(tenant_id, question)
                 if cached is not None:
                     root_span.set_attribute("app.origin", "exact_cache")
@@ -87,7 +90,8 @@ def ask(
                     return {**response, "origin": "semantic_cache"}
 
                 cache_span.set_attribute("cache.hit", False)
-        else:
+
+        if is_personal:
             embedding = llm.embed([question])[0]
 
         # 2. Busca de trechos relevantes (retrieval)

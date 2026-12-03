@@ -34,23 +34,27 @@ curl -s localhost:8000/ask \
 - **Trecho causador em `app/assistant/main.py`**:
   ```python
   @app.post("/ask", response_model=AskResponse)
-  def ask(req: AskRequest, identity: Identity = Depends(get_identity)) -> AskResponse:
-      span = trace.get_current_span()
-      span.set_attribute("app.question", req.question)
+  def ask(body: AskRequest,
+          x_tenant_id: str | None = Header(default=None),
+          x_employee_id: str | None = Header(default=None)):
+      tenant_id = require_tenant(x_tenant_id)
+      question = body.question
 
-      cached = cache.get_exact(req.question)
-      if cached:
-          span.set_attribute("app.cache_hit", "exact")
-          return AskResponse(**cached, origin="exact_cache")
-      ...
-      if hr.is_personal_question(req.question):
-          employee_context = hr.fetch_context(identity.tenant_id, identity.employee_id)
-      ...
-      response = {"answer": generated["answer"], "sources": sources}
-      cache.put_exact(req.question, response)
-      cache.put_semantic(req.question, q_emb, response)
+      with telemetry.tracer.start_as_current_span("ask") as span:
+          ...
+          cached = cache.get_exact(question)
+          if cached is not None:
+              span.set_attribute("app.origin", "exact_cache")
+              return {**cached, "origin": "exact_cache"}
+          ...
+          employee = None
+          if x_employee_id and hr.is_personal(question):
+              employee = hr.get_employee(tenant_id, x_employee_id)
+          ...
+          cache.put_exact(question, response)
+          cache.put_semantic(question, embedding, response)
   ```
-- **Explicação**: A aplicação não diferencia respostas genéricas de políticas de respostas contendo dados individuais e sensíveis de colaboradores. Qualquer resposta gerada com dados do `hr-fake` é indiscriminadamente salva no `answer_cache` e `semantic_cache`. Como as consultas de cache ocorrem antes de avaliar se a pergunta é pessoal (`hr.is_personal_question`), qualquer colega que faça a mesma pergunta recebe os dados privados do primeiro que perguntou.
+- **Explicação**: A aplicação não diferencia respostas genéricas de políticas de respostas contendo dados individuais e sensíveis de colaboradores. Qualquer resposta gerada com dados do `hr-fake` é indiscriminadamente salva no `answer_cache` e `semantic_cache`. Como as consultas de cache ocorrem antes de avaliar se a pergunta é pessoal (`hr.is_personal`), qualquer colega que faça a mesma pergunta recebe os dados privados do primeiro que perguntou.
 
 ## 4. ADR da Correção e Itens da Suíte
 
